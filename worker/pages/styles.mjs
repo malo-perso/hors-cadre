@@ -44,23 +44,37 @@ a {
 }
 
 .mark {
+  --logo-copper: #efb39a;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--paper);
   text-decoration: none;
   font-weight: 800;
   letter-spacing: -.05em;
   font-size: 1.35rem;
 }
 
-.mark {
-  color: #efb39a;
-}
-
 .mark::before {
   content: "";
-  display: inline-block;
-  width: .65em;
-  height: .65em;
-  margin-right: .45em;
-  border: 2px solid currentColor;
+  width: .82em;
+  height: .82em;
+  margin-right: .68em;
+  background: var(--logo-copper);
+  /* Le trait s’interrompt à l’angle inférieur droit, devant le point. */
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 89% 60%, 89% 11%, 11% 11%, 11% 89%, 60% 89%, 60% 100%, 0 100%);
+}
+
+.mark::after {
+  content: "";
+  position: absolute;
+  left: .86em;
+  top: calc(50% + .26em);
+  width: .21em;
+  height: .21em;
+  border-radius: 50%;
+  background: var(--logo-copper);
+  pointer-events: none;
 }
 
 .nav {
