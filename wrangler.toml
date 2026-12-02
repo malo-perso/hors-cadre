@@ -1,0 +1,16 @@
+name = "mr-hors-cadre"
+main = "worker/index.mjs"
+compatibility_date = "2026-12-02"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "mr-hors-cadre-publications"
+
+[[ratelimits]]
+name = "EDITOR_RATE_LIMIT"
+namespace_id = "31001"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
