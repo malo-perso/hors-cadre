@@ -1,0 +1,7 @@
+dist/
+outputs/
+.hors-cadre-data/
+.wrangler/
+.dev.vars*
+.env*
+.openai/
