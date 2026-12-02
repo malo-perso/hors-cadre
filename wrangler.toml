@@ -2,6 +2,8 @@ name = "mr-hors-cadre"
 main = "worker/index.mjs"
 compatibility_date = "2026-12-02"
 workers_dev = true
+# Les fonctions envoyées au navigateur doivent rester autonomes.
+keep_names = false
 
 [[r2_buckets]]
 binding = "BUCKET"
