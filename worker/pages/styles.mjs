@@ -138,6 +138,20 @@ p {
   margin-bottom: 1.25rem;
 }
 
+#event-access {
+  --lime: var(--copper);
+}
+
+#event-access input {
+  background: #211a17;
+  border-color: #9c6856;
+  caret-color: var(--copper);
+}
+
+#event-access input::placeholder {
+  color: #b7a39a;
+}
+
 form {
   max-width: 48rem;
   display: grid;
