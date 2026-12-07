@@ -1,9 +1,11 @@
 import { limit, photoLimit, publicationSizeMiB, thumbnailThreshold } from "../config.mjs";
 import { tenorId } from "../links.mjs";
 
+import { prepare } from "./prepare.mjs";
+
 export const studio = `<main><h1>Atelier</h1><form>
 <fieldset><legend>Ce que le QR code ouvre</legend>
-<label>Affichage<select name="mode"><option value="gallery">Photos ou fichier GIF</option><option value="tenor">GIF depuis un lien Tenor</option><option value="message">Texte</option><option value="instagram">Redirection vers Instagram</option></select></label>
+<label>Affichage<select name="mode"><option value="gallery">Photos ou fichier GIF</option><option value="tenor">GIF depuis un lien Tenor</option><option value="message">Texte</option><option value="instagram">Lien vers Instagram</option></select></label>
 <label>Identifiant Instagram pro<input name="instagram" placeholder="@tonprofil" maxlength="31" autocapitalize="none" spellcheck="false"></label>
 <label id="caption-label"><span id="caption-title">Texte ou légende</span><textarea name="caption" maxlength="600" rows="3"></textarea></label>
 </fieldset>
@@ -17,10 +19,10 @@ export const studio = `<main><h1>Atelier</h1><form>
 <label>Code de publication<input name="code" type="password" required autocomplete="off"></label>
 <button id="publish" disabled>Publier</button><p id="status" role="status">Chargement de la publication…</p>
 </form></main>
-<script>(${start.toString()})(${tenorId.toString()}, ${limit}, ${photoLimit});</script>`;
+<script>(${start.toString()})(${tenorId.toString()}, ${limit}, ${photoLimit}, ${prepare.toString()});</script>`;
 
 // Ce code s’exécute dans le navigateur du photographe.
-function start(tenorId, limit, photoLimit) {
+function start(tenorId, limit, photoLimit, prepare) {
   const form = document.querySelector('form');
   const fields = form.elements;
   const publish = document.querySelector('#publish');
@@ -40,35 +42,6 @@ function start(tenorId, limit, photoLimit) {
       image.src = source;
       return image;
     }));
-  }
-
-  async function prepare(file) {
-    if (file.type === 'image/gif') {
-      if (file.size > 5 * 1024 * 1024) throw new Error('Choisis un GIF de 5 Mo maximum.');
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Impossible de lire ce GIF.'));
-        reader.readAsDataURL(file);
-      });
-    }
-    const source = URL.createObjectURL(file);
-    try {
-      const image = new Image();
-      image.src = source;
-      await image.decode();
-      const scale = Math.min(1, 1500 / Math.max(image.naturalWidth, image.naturalHeight));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-      const context = canvas.getContext('2d', { alpha: false });
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL('image/jpeg', 0.83);
-    } catch {
-      throw new Error('Cette photo ne peut pas être ouverte. Essaie une copie en JPEG.');
-    } finally {
-      URL.revokeObjectURL(source);
-    }
   }
 
   fields.mode.addEventListener('change', display);

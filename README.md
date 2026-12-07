@@ -6,7 +6,16 @@ Un t-shirt brodé qui donne accès au travail d’un photographe. Le QR code au 
 
 ## Le concept
 
-Hors Cadre est né d’une idée de cadeau pour un photographe. Pendant une séance, il peut récupérer ses clichés sur son téléphone, sélectionner ceux qu’il souhaite montrer et les publier. Les personnes qui scannent le t-shirt découvrent alors la sélection. Entre deux séances, la même adresse peut afficher un texte, une photo, un GIF ou ouvrir directement son Instagram professionnel.
+Hors Cadre est né d’une idée de cadeau pour un photographe. Pendant une séance, il peut récupérer ses clichés sur son téléphone, sélectionner ceux qu’il souhaite montrer et les publier. Les personnes qui scannent le t-shirt découvrent alors la sélection. La même adresse peut afficher un texte, une photo, un GIF ou un lien vers son Instagram professionnel.
+
+## Galeries privées d’événements
+
+1. Dans **Atelier → Événements**, saisis le code de publication et choisis **Créer un événement**.
+2. Donne un nom à l’événement, ajoute les images et choisis si les boutons de téléchargement seront visibles. Chaque événement accepte jusqu’à 50 images et 8 Mio.
+3. Enregistre l’événement et partage le code généré avec les invités. Tu peux rouvrir l’événement dans l’atelier pour ajouter ou retirer des images.
+4. Les invités scannent le QR du t-shirt, choisissent **Accéder à un événement** et saisissent leur code. Leur navigateur garde l’accès pendant 24 heures. **Quitter l’événement** permet de saisir un autre code.
+
+Le code est partagé entre les invités du même événement. Toute personne qui le reçoit peut ouvrir cette galerie. Le Worker contrôle l’accès à chaque demande des photos et conserve les galeries dans le bucket R2 privé, sous `events/`. La liste et la modification des événements demandent le code de publication. Les galeries restent stockées séparément, ce qui augmente le stockage R2 à mesure que des événements sont créés.
 
 ## Deux parcours mobiles
 
@@ -42,9 +51,10 @@ Ouvre [la galerie](http://127.0.0.1:3100/) et [l’atelier](http://127.0.0.1:310
 | Ce que voit le visiteur ou les boutons de téléchargement | [worker/pages/gallery.mjs](worker/pages/gallery.mjs) |
 | Le formulaire, la compression des images ou l’aperçu | [worker/pages/studio.mjs](worker/pages/studio.mjs) |
 | La validation du code et l’enregistrement de la publication | [worker/publication.mjs](worker/publication.mjs) |
-| Les routes et la redirection Instagram | [worker/index.mjs](worker/index.mjs) |
+| Les routes de la galerie publique | [worker/index.mjs](worker/index.mjs) |
+| Les codes invités et le stockage des événements | [worker/events.mjs](worker/events.mjs) |
 
-Quand le visiteur scanne le QR, le navigateur demande `GET /`. Le serveur renvoie la galerie ou une redirection Instagram. Le JavaScript de la galerie appelle ensuite `GET /publication` pour afficher le contenu. Quand le photographe clique sur **Publier**, l’atelier envoie `PUT /publication` avec son code. Le serveur vérifie le code, la sélection et le quota, puis remplace la publication stockée. Les fichiers téléchargés sont les images publiées. Les JPEG sont redimensionnés à 1 500 pixels maximum sur le côté le plus long. Dans l’atelier, **Autoriser le téléchargement des images** active les boutons de téléchargement pour la publication. Le réglage est coché pour les anciennes publications. Le téléchargement de plusieurs fichiers produit un ZIP. Décocher la case masque les boutons. Les images restent visibles et peuvent être enregistrées depuis le navigateur. Un GIF Tenor s’affiche via le lecteur Tenor.
+Quand le visiteur scanne le QR, le navigateur demande `GET /`. Le serveur renvoie la galerie avec le lien vers les événements. En mode Instagram, la galerie affiche un bouton vers le profil. Le JavaScript de la galerie appelle ensuite `GET /publication` pour afficher le contenu. Quand le photographe clique sur **Publier**, l’atelier envoie `PUT /publication` avec son code. Le serveur vérifie le code, la sélection et le quota, puis remplace la publication stockée. Les fichiers téléchargés sont les images publiées. Les JPEG sont redimensionnés à 1 500 pixels maximum sur le côté le plus long. Dans l’atelier, **Autoriser le téléchargement des images** active les boutons de téléchargement pour la publication. Le réglage est coché pour les anciennes publications. Le téléchargement de plusieurs fichiers produit un ZIP. Décocher la case masque les boutons. Les images restent visibles et peuvent être enregistrées depuis le navigateur. Un GIF Tenor s’affiche via le lecteur Tenor.
 
 Pour un premier changement, modifie `thumbnailThreshold` dans `worker/config.mjs`, arrête le serveur avec `Ctrl+C`, relance-le et actualise la galerie. Le même seuil est lu par la galerie et affiché dans l’atelier.
 

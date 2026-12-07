@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 import { Readable } from "node:stream";
@@ -13,12 +13,19 @@ if (!editorCode || !/^[A-Za-z0-9_-]{20,128}$/.test(editorCode)) {
 
 const directory = resolve(process.env.HORS_CADRE_DATA_DIR || ".hors-cadre-data");
 await mkdir(directory, { recursive: true, mode: 0o700 });
-const filename = join(directory, "publication.json");
+const eventFile = /^events\/([A-HJ-NP-Z2-9]{16})$/;
+
+function filenameFor(key) {
+  if (key === "publication.json") return join(directory, key);
+  const match = eventFile.exec(key);
+  if (!match) throw new Error("Clé de stockage invalide.");
+  return join(directory, "event-" + match[1] + ".json");
+}
 let pendingWrite = Promise.resolve();
 const storage = {
-  async get() {
+  async get(key) {
     try {
-      const json = await readFile(filename, "utf8");
+      const json = await readFile(filenameFor(key), "utf8");
       return {
         etag: createHash("sha256").update(json).digest("hex"),
         json: () => JSON.parse(json),
@@ -28,19 +35,30 @@ const storage = {
       throw error;
     }
   },
-  async head() {
-    const current = await this.get();
+  async head(key) {
+    const current = await this.get(key);
     return current && { etag: current.etag, customMetadata: current.json().quota };
   },
-  put(_key, content, { onlyIf }) {
+  async list() {
+    const objects = [];
+    for (const file of await readdir(directory)) {
+      const match = /^event-([A-HJ-NP-Z2-9]{16})\.json$/.exec(file);
+      if (!match) continue;
+      const key = "events/" + match[1];
+      const current = await this.get(key);
+      if (current) objects.push({ key, customMetadata: { title: encodeURIComponent(current.json().title.toWellFormed()) } });
+    }
+    return { objects, truncated: false };
+  },
+  put(key, content, { onlyIf }) {
     const write = pendingWrite.then(async () => {
-      const current = await this.get();
+      const current = await this.get(key);
       if (current ? current.etag !== onlyIf.etagMatches : onlyIf.etagDoesNotMatch !== "*") return null;
       const temporary = join(directory, randomUUID() + ".tmp");
       try {
         await writeFile(temporary, content, { mode: 0o600, flag: "wx" });
-        await rename(temporary, filename);
-        return true;
+        await rename(temporary, filenameFor(key));
+        return { etag: createHash("sha256").update(content).digest("hex") };
       } finally {
         await rm(temporary, { force: true });
       }
@@ -57,7 +75,8 @@ const server = createServer(async (incoming, outgoing) => {
       return;
     }
 
-    const request = new Request("http://localhost" + incoming.url, {
+    const origin = new URL("http://" + (incoming.headers.host || "localhost")).origin;
+    const request = new Request(origin + incoming.url, {
       method: incoming.method,
       headers: incoming.headers,
       ...(["GET", "HEAD"].includes(incoming.method)

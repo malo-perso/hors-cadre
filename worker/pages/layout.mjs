@@ -1,6 +1,7 @@
 import { headers } from "../http.mjs";
 import { gallery } from "./gallery.mjs";
 import { studio } from "./studio.mjs";
+import { eventStudio } from "./event-studio.mjs";
 import { styles } from "./styles.mjs";
 
 // Le fond charbon garde le symbole lisible dans un onglet clair ou sombre.
@@ -12,8 +13,12 @@ const favicon = encodeURIComponent(
   '</svg>'
 );
 
-export function page(editor) {
-  const content = editor ? studio : gallery;
+export function page(view) {
+  const editor = view === "studio" || view === "eventStudio";
+  const content = { studio, eventStudio }[view] ?? gallery(view === "event");
+  const navigation = view === "studio"
+    ? '<a class="nav" href="/atelier/evenements">Événements</a>'
+    : view === "eventStudio" ? '<a class="nav" href="/atelier">Publication publique</a>' : "";
   return new Response(`<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#131412"><title>${editor ? "Atelier — " : ""}Hors Cadre</title>
@@ -21,6 +26,6 @@ export function page(editor) {
 <style>
 ${styles}
 </style></head>
-<body${editor ? ' class="atelier"' : ""}><header><a class="mark" href="/">Hors Cadre</a>${editor ? '<a class="nav" href="/">Voir la page publique</a>' : ""}</header>
+<body${editor ? ' class="atelier"' : ""}><header><a class="mark" href="/">Hors Cadre</a>${navigation}</header>
 ${content}</body></html>`, { headers: { ...headers, "content-type": "text/html; charset=utf-8" } });
 }

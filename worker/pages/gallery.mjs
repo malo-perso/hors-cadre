@@ -2,7 +2,16 @@ import { thumbnailThreshold } from "../config.mjs";
 import { tenorId } from "../links.mjs";
 import { downloadZip } from "./zip.mjs";
 
-export const gallery = `<main><p id="caption" hidden></p>
+export function gallery(privateEvent) {
+  const entry = privateEvent ? `<h1 id="event-title" hidden></h1>
+<form id="event-access" hidden>
+  <h1>Photos de ton événement</h1>
+  <label>Code de l’événement<input name="code" required maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+  <button>Ouvrir la galerie</button><p role="status"></p>
+</form>
+<button id="leave-event" type="button" hidden>Quitter l’événement</button>` :
+    '<a class="button event-entry" href="/evenement">Accéder à un événement</a>';
+  return `<main>${entry}<p id="caption" hidden></p>
 <div id="tenor" hidden><a target="_blank" rel="noopener noreferrer">Ouvrir sur Tenor</a></div>
 <div id="photo-tools" class="photo-tools" hidden>
 <button id="select" type="button" aria-pressed="false">Sélectionner</button>
@@ -11,10 +20,46 @@ export const gallery = `<main><p id="caption" hidden></p>
 </div><p id="download-status" role="status" hidden></p>
 <div id="photos" class="grid" hidden></div><p id="empty" class="empty" role="status">Chargement de la galerie…</p>
 <a id="instagram" class="button" rel="noopener noreferrer" hidden>Instagram</a></main>
-<script>(${start.toString()})(${downloadZip.toString()}, ${tenorId.toString()}, ${thumbnailThreshold});</script>`;
+<script>(${start.toString()})(${downloadZip.toString()}, ${tenorId.toString()}, ${thumbnailThreshold}, ${privateEvent});</script>`;
+}
 
 // Ce code s’exécute dans le navigateur du visiteur.
-function start(downloadZip, tenorId, thumbnailThreshold) {
+function start(downloadZip, tenorId, thumbnailThreshold, privateEvent) {
+  if (privateEvent) {
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) location.reload();
+    });
+    const form = document.querySelector('#event-access');
+    const button = form.querySelector('button');
+    const status = form.querySelector('[role="status"]');
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      button.disabled = true;
+      try {
+        const response = await fetch('/evenement/acces', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ code: form.elements.code.value }),
+        });
+        if (!response.ok) throw new Error((await response.json()).error);
+        location.reload();
+      } catch (error) {
+        status.textContent = error.message || 'Impossible d’ouvrir la galerie.';
+        button.disabled = false;
+      }
+    });
+    document.querySelector('#leave-event').addEventListener('click', async () => {
+      const empty = document.querySelector('#empty');
+      try {
+        const response = await fetch('/evenement/acces', { method: 'DELETE' });
+        if (!response.ok) throw new Error();
+        location.reload();
+      } catch {
+        empty.hidden = false;
+        empty.textContent = 'Impossible de quitter l’événement. Réessaie.';
+      }
+    });
+  }
   function offerDownload(blob, name) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -79,10 +124,20 @@ function start(downloadZip, tenorId, thumbnailThreshold) {
   async function show() {
     const empty = document.querySelector('#empty');
     try {
-      const response = await fetch('/publication');
+      const response = await fetch(privateEvent ? '/evenement/publication' : '/publication');
+      if (privateEvent && response.status === 401) {
+        document.querySelector('#event-access').hidden = false;
+        empty.hidden = true;
+        return;
+      }
       if (!response.ok) throw new Error();
       const state = await response.json();
-      if (state.mode === 'instagram') return location.replace('/');
+      if (privateEvent) {
+        const title = document.querySelector('#event-title');
+        title.textContent = state.title;
+        title.hidden = false;
+        document.querySelector('#leave-event').hidden = false;
+      }
       const caption = document.querySelector('#caption');
       const gifId = (state.mode === 'tenor' || state.mode === 'message' || !state.photos.length)
         ? tenorId(state.caption) : null;
@@ -126,7 +181,7 @@ function start(downloadZip, tenorId, thumbnailThreshold) {
       const link = document.querySelector('#instagram');
       link.hidden = !state.instagram;
       if (state.instagram) link.href = 'https://www.instagram.com/' + state.instagram + '/';
-      empty.hidden = !photos.hidden || !caption.hidden || Boolean(gifId);
+      empty.hidden = !photos.hidden || !caption.hidden || Boolean(gifId) || state.mode === 'instagram';
       empty.textContent = 'Aucune photo publiée pour le moment.';
     } catch {
       empty.textContent = 'La galerie est momentanément indisponible.';

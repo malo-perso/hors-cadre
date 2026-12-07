@@ -103,6 +103,11 @@ p {
   max-width: 60ch;
 }
 
+.event-entry, #leave-event {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+}
+
 form {
   max-width: 48rem;
   display: grid;

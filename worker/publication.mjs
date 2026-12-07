@@ -2,7 +2,7 @@ import { dailyPublicationLimit, limit, photoLimit, publicationKey } from "./conf
 import { reply } from "./http.mjs";
 import { instagram, tenorId } from "./links.mjs";
 
-async function authorized(request, secret) {
+export async function authorized(request, secret) {
   const supplied = request.headers.get("authorization");
   if (!secret || !supplied || supplied.length > 200) return false;
   const encoder = new TextEncoder();
@@ -16,7 +16,7 @@ async function authorized(request, secret) {
   return difference === 0;
 }
 
-async function readPublication(request) {
+export async function readJson(request, maxBytes = limit) {
   const reader = request.body?.getReader();
   if (!reader) throw new Error("Publication vide.");
   const decoder = new TextDecoder();
@@ -26,13 +26,23 @@ async function readPublication(request) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > limit) {
+    if (size > maxBytes) {
       await reader.cancel();
       throw new Error("La sélection est trop volumineuse. Essaie avec moins de photos.");
     }
     body += decoder.decode(value, { stream: true });
   }
-  const { mode, instagram: profile, caption, photos, allowDownloads = true } = JSON.parse(body + decoder.decode());
+  return JSON.parse(body + decoder.decode());
+}
+
+export function validPhotos(photos) {
+  return Array.isArray(photos) && photos.length <= photoLimit &&
+    photos.every(photo => typeof photo === "string" &&
+      /^data:image\/(?:jpeg;base64,\/9j\/|gif;base64,R0lGOD)[a-zA-Z0-9+/]+={0,2}$/.test(photo));
+}
+
+async function readPublication(request) {
+  const { mode, instagram: profile, caption, photos, allowDownloads = true } = await readJson(request);
   if (mode === "tenor" && !tenorId(caption)) {
     throw new Error("Colle le lien de partage d’un GIF Tenor.");
   }
@@ -41,9 +51,7 @@ async function readPublication(request) {
       typeof caption !== "string" || caption.length > 600 ||
       !(profile === "" || instagram(profile)) ||
       (mode === "instagram" && !instagram(profile)) ||
-      !Array.isArray(photos) || photos.length > photoLimit ||
-      !photos.every(photo => typeof photo === "string" &&
-        /^data:image\/(?:jpeg;base64,\/9j\/|gif;base64,R0lGOD)[a-zA-Z0-9+/]+={0,2}$/.test(photo))) {
+      !validPhotos(photos)) {
     throw new Error("Vérifie le profil Instagram et la sélection de photos.");
   }
   return {
