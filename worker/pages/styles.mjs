@@ -127,6 +127,21 @@ label {
   gap: .45rem;
 }
 
+.download-option {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  cursor: pointer;
+}
+
+.download-option input {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  margin: 0;
+  accent-color: var(--lime);
+}
+
 input,textarea,select,button,.button {
   font: inherit;
   border: 1px solid var(--line);

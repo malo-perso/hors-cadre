@@ -2,13 +2,13 @@ import { thumbnailThreshold } from "../config.mjs";
 import { tenorId } from "../links.mjs";
 import { downloadZip } from "./zip.mjs";
 
-export const gallery = `<main><h1>Hors Cadre</h1><p id="caption" hidden></p>
+export const gallery = `<main><p id="caption" hidden></p>
 <div id="tenor" hidden><a target="_blank" rel="noopener noreferrer">Ouvrir sur Tenor</a></div>
 <div id="photo-tools" class="photo-tools" hidden>
 <button id="select" type="button" aria-pressed="false">Sélectionner</button>
 <button id="all" type="button">Tout télécharger</button>
 <button id="download" type="button" hidden disabled>Télécharger la sélection</button>
-</div><p id="download-status" role="status"></p>
+</div><p id="download-status" role="status" hidden></p>
 <div id="photos" class="grid" hidden></div><p id="empty" class="empty" role="status">Chargement de la galerie…</p>
 <a id="instagram" class="button" rel="noopener noreferrer" hidden>Instagram</a></main>
 <script>(${start.toString()})(${downloadZip.toString()}, ${tenorId.toString()}, ${thumbnailThreshold});</script>`;
@@ -30,6 +30,7 @@ function start(downloadZip, tenorId, thumbnailThreshold) {
     const select = document.querySelector('#select');
     const download = document.querySelector('#download');
     const status = document.querySelector('#download-status');
+    status.hidden = false;
     const boxes = Array.from(grid.querySelectorAll('input'));
     function updateSelection() {
       const count = boxes.filter(box => box.checked).length;
@@ -108,16 +109,19 @@ function start(downloadZip, tenorId, thumbnailThreshold) {
           image.alt = 'Photo ' + (index + 1) + ' de la galerie';
           image.loading = index < 3 ? 'eager' : 'lazy';
           image.src = source;
-          const label = document.createElement('label');
-          label.hidden = true;
-          const box = document.createElement('input');
-          box.type = 'checkbox';
-          box.setAttribute('aria-label', 'Sélectionner la photo ' + (index + 1));
-          label.append(box);
-          tile.append(image, label);
+          tile.append(image);
+          if (state.allowDownloads) {
+            const label = document.createElement('label');
+            label.hidden = true;
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.setAttribute('aria-label', 'Sélectionner la photo ' + (index + 1));
+            label.append(box);
+            tile.append(label);
+          }
           photos.append(tile);
         });
-        enableDownloads(photos, state.photos);
+        if (state.allowDownloads) enableDownloads(photos, state.photos);
       }
       const link = document.querySelector('#instagram');
       link.hidden = !state.instagram;

@@ -19,8 +19,8 @@ export default {
       const current = await env.BUCKET.get(publicationKey);
       const publication = current ? await current.json() : empty;
       if (url.pathname === "/publication") {
-        const { mode, instagram, caption, photos } = publication;
-        return reply({ mode, instagram, caption, photos });
+        const { mode, instagram, caption, photos, allowDownloads = true } = publication;
+        return reply({ mode, instagram, caption, photos, allowDownloads });
       }
       const destination = instagram(publication.instagram);
       if (publication.mode === "instagram" && destination) {

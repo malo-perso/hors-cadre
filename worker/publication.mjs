@@ -32,11 +32,12 @@ async function readPublication(request) {
     }
     body += decoder.decode(value, { stream: true });
   }
-  const { mode, instagram: profile, caption, photos } = JSON.parse(body + decoder.decode());
+  const { mode, instagram: profile, caption, photos, allowDownloads = true } = JSON.parse(body + decoder.decode());
   if (mode === "tenor" && !tenorId(caption)) {
     throw new Error("Colle le lien de partage d’un GIF Tenor.");
   }
   if (!["gallery", "message", "instagram", "tenor"].includes(mode) ||
+      typeof allowDownloads !== "boolean" ||
       typeof caption !== "string" || caption.length > 600 ||
       !(profile === "" || instagram(profile)) ||
       (mode === "instagram" && !instagram(profile)) ||
@@ -49,6 +50,7 @@ async function readPublication(request) {
     mode, instagram: profile,
     caption: mode === "instagram" ? "" : caption,
     photos: mode === "gallery" ? photos : [],
+    allowDownloads,
   };
 }
 

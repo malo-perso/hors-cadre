@@ -9,6 +9,8 @@ export const studio = `<main><h1>Atelier</h1><form>
 </fieldset>
 <fieldset id="media"><legend>Photos et GIF</legend>
 <label>Choisir dans la galerie du téléphone<input name="photos" type="file" accept="image/*" multiple></label>
+<label class="download-option"><input name="allowDownloads" type="checkbox" checked aria-describedby="download-hint"> Autoriser le téléchargement des images</label>
+<small id="download-hint">Décoche cette option pour masquer les boutons de téléchargement sur la galerie publique.</small>
 <small>Jusqu’à ${photoLimit} images, dans la limite de ${publicationSizeMiB} Mio par publication. Au-delà de ${thumbnailThreshold} images, la galerie passe en miniatures. Une nouvelle sélection remplace la précédente.</small>
 <div class="grid" id="preview"></div><button id="clear" type="button" hidden>Retirer toutes les images</button>
 </fieldset>
@@ -101,7 +103,13 @@ function start(tenorId, limit, photoLimit) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (publish.disabled) return;
-    const state = { mode: fields.mode.value, instagram: fields.instagram.value.trim().replace(/^@/, ''), caption: fields.caption.value, photos };
+    const state = {
+      mode: fields.mode.value,
+      instagram: fields.instagram.value.trim().replace(/^@/, ''),
+      caption: fields.caption.value,
+      photos,
+      allowDownloads: fields.allowDownloads.checked,
+    };
     if (state.mode === 'tenor' && !tenorId(state.caption)) {
       status.textContent = 'Colle le lien de partage d’un GIF Tenor.';
       fields.caption.focus();
@@ -140,6 +148,7 @@ function start(tenorId, limit, photoLimit) {
       fields.mode.value = state.mode;
       fields.instagram.value = state.instagram;
       fields.caption.value = state.caption;
+      fields.allowDownloads.checked = state.allowDownloads;
       photos = state.photos;
       display();
       status.textContent = '';
