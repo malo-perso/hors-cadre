@@ -3,15 +3,16 @@ import { tenorId } from "../links.mjs";
 import { downloadZip } from "./zip.mjs";
 
 export function gallery(privateEvent) {
-  const entry = privateEvent ? `<h1 id="event-title" hidden></h1>
+  const eventAccess = privateEvent ? `<h1 id="event-title" hidden></h1>
 <form id="event-access" hidden>
   <h1>Photos de ton événement</h1>
   <label>Code de l’événement<input name="code" required maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
   <button>Ouvrir la galerie</button><p role="status"></p>
 </form>
-<button id="leave-event" type="button" hidden>Quitter l’événement</button>` :
-    '<a class="button event-entry" href="/evenement">Accéder à un événement</a>';
-  return `<main>${entry}<p id="caption" hidden></p>
+<button id="leave-event" type="button" hidden>Quitter l’événement</button>` : "";
+  const footer = privateEvent ? "" :
+    '<footer class="gallery-footer"><a class="event-entry" href="/evenement">Accéder à un événement</a></footer>';
+  return `<main>${eventAccess}<p id="caption" hidden></p>
 <div id="tenor" hidden><a target="_blank" rel="noopener noreferrer">Ouvrir sur Tenor</a></div>
 <div id="photo-tools" class="photo-tools" hidden>
 <button id="select" type="button" aria-pressed="false">Sélectionner</button>
@@ -19,7 +20,8 @@ export function gallery(privateEvent) {
 <button id="download" type="button" hidden disabled>Télécharger la sélection</button>
 </div><p id="download-status" role="status" hidden></p>
 <div id="photos" class="grid" hidden></div><p id="empty" class="empty" role="status">Chargement de la galerie…</p>
-<a id="instagram" class="button" rel="noopener noreferrer" hidden>Instagram</a></main>
+<a id="instagram" class="button" rel="noopener noreferrer" hidden>Instagram</a>
+${footer}</main>
 <script>(${start.toString()})(${downloadZip.toString()}, ${tenorId.toString()}, ${thumbnailThreshold}, ${privateEvent});</script>`;
 }
 

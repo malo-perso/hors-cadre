@@ -16,9 +16,12 @@ const favicon = encodeURIComponent(
 export function page(view) {
   const editor = view === "studio" || view === "eventStudio";
   const content = { studio, eventStudio }[view] ?? gallery(view === "event");
-  const navigation = view === "studio"
+  const workshopLink = view === "studio"
     ? '<a class="nav" href="/atelier/evenements">Événements</a>'
-    : view === "eventStudio" ? '<a class="nav" href="/atelier">Publication publique</a>' : "";
+    : '<a class="nav" href="/atelier">Publication publique</a>';
+  const navigation = editor ? `<nav class="atelier-nav" aria-label="Atelier">
+  ${workshopLink}<a class="nav" href="/">Voir la page publique</a>
+</nav>` : "";
   return new Response(`<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#131412"><title>${editor ? "Atelier — " : ""}Hors Cadre</title>

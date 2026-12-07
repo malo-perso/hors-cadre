@@ -6,10 +6,11 @@ export const styles = `
   --muted: #b7b7ac;
   --line: #393b34;
   --lime: #e1fa87;
+  --copper: #efb39a;
 }
 
 .atelier {
-  --lime: #efb39a;
+  --lime: var(--copper);
   --line: #504039;
 }
 
@@ -44,7 +45,6 @@ a {
 }
 
 .mark {
-  --logo-copper: #efb39a;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -60,7 +60,7 @@ a {
   width: .82em;
   height: .82em;
   margin-right: .68em;
-  background: var(--logo-copper);
+  background: var(--copper);
   /* Le trait s’interrompt à l’angle inférieur droit, devant le point. */
   clip-path: polygon(0 0, 100% 0, 100% 60%, 89% 60%, 89% 11%, 11% 11%, 11% 89%, 60% 89%, 60% 100%, 0 100%);
 }
@@ -73,13 +73,25 @@ a {
   width: .21em;
   height: .21em;
   border-radius: 50%;
-  background: var(--logo-copper);
+  background: var(--copper);
   pointer-events: none;
 }
 
 .nav {
   font-size: .875rem;
   color: var(--muted);
+}
+
+.atelier-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .25rem 1rem;
+  text-align: right;
+}
+
+.atelier .mark {
+  flex-shrink: 0;
 }
 
 main {
@@ -103,7 +115,25 @@ p {
   max-width: 60ch;
 }
 
-.event-entry, #leave-event {
+.gallery-footer {
+  margin-top: 2rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line);
+}
+
+.event-entry {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--copper);
+  font-size: .875rem;
+}
+
+.event-entry:focus-visible {
+  outline-color: var(--copper);
+}
+
+#leave-event {
   display: inline-block;
   margin-bottom: 1.25rem;
 }
