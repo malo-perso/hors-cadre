@@ -8,6 +8,17 @@ Un t-shirt brodé qui donne accès au travail d’un photographe. Le QR code au 
 
 Hors Cadre est né d’une idée de cadeau pour un photographe. Pendant une séance, il peut récupérer ses clichés sur son téléphone, sélectionner ceux qu’il souhaite montrer et les publier. Les personnes qui scannent le t-shirt découvrent alors la sélection. La même adresse peut afficher un texte, une photo, un GIF ou un lien vers son Instagram professionnel.
 
+## Choisir l’affichage public
+
+Dans **Atelier**, choisis une carte puis renseigne le contenu. **Voir l’aperçu** permet de vérifier le brouillon avant de publier.
+
+- **Photos** propose la disposition automatique ou les miniatures, même avec une petite sélection.
+- **GIF** accepte un fichier GIF ou un lien Tenor.
+- **Texte** affiche un message.
+- **Vidéo** intègre un lien YouTube ou Vimeo si la vidéo autorise l’intégration.
+- **Site externe** accepte une adresse HTTPS. Choisis un bouton, une redirection après cinq secondes ou un départ immédiat. Pendant une redirection immédiate, le QR ouvre le site externe sans laisser le temps de choisir un événement.
+- **Instagram** affiche le lien vers le profil professionnel.
+
 ## Galeries privées d’événements
 
 1. Dans **Atelier → Événements**, saisis le code de publication et choisis **Créer un événement**.

@@ -1,6 +1,6 @@
 import { dailyPublicationLimit, limit, photoLimit, publicationKey } from "./config.mjs";
 import { reply } from "./http.mjs";
-import { instagram, tenorId } from "./links.mjs";
+import { httpsLink, instagram, tenorId, videoEmbed } from "./links.mjs";
 
 export async function authorized(request, secret) {
   const supplied = request.headers.get("authorization");
@@ -42,23 +42,31 @@ export function validPhotos(photos) {
 }
 
 async function readPublication(request) {
-  const { mode, instagram: profile, caption, photos, allowDownloads = true } = await readJson(request);
+  const { mode, instagram: profile, caption, photos, allowDownloads = true,
+    destination = "", opening = "button", layout = "auto" } = await readJson(request);
   if (mode === "tenor" && !tenorId(caption)) {
     throw new Error("Colle le lien de partage d’un GIF Tenor.");
   }
-  if (!["gallery", "message", "instagram", "tenor"].includes(mode) ||
+  if (!["gallery", "gif", "message", "instagram", "tenor", "video", "link"].includes(mode) ||
       typeof allowDownloads !== "boolean" ||
       typeof caption !== "string" || caption.length > 600 ||
       !(profile === "" || instagram(profile)) ||
       (mode === "instagram" && !instagram(profile)) ||
-      !validPhotos(photos)) {
+      !validPhotos(photos) ||
+      (mode === "gif" && (photos.length !== 1 || !photos[0].startsWith("data:image/gif;"))) ||
+      (mode === "video" && !videoEmbed(destination, httpsLink)) ||
+      (mode === "link" && (!httpsLink(destination) || !["button", "delay", "immediate"].includes(opening))) ||
+      !["auto", "thumbnails"].includes(layout)) {
     throw new Error("Vérifie le profil Instagram et la sélection de photos.");
   }
   return {
     mode, instagram: profile,
     caption: mode === "instagram" ? "" : caption,
-    photos: mode === "gallery" ? photos : [],
+    photos: ["gallery", "gif"].includes(mode) ? photos : [],
     allowDownloads,
+    destination: ["video", "link"].includes(mode) ? httpsLink(destination) : "",
+    opening: mode === "link" ? opening : "button",
+    layout: mode === "gallery" ? layout : "auto",
   };
 }
 

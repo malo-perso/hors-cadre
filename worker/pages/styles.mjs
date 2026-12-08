@@ -152,6 +152,66 @@ p {
   color: #b7a39a;
 }
 
+.format-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr));
+  gap: .55rem;
+}
+
+.format-cards label {
+  display: flex;
+  align-items: center;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: #211a17;
+  cursor: pointer;
+}
+
+.format-cards label:has(:checked) {
+  color: #261711;
+  background: var(--copper);
+  border-color: var(--copper);
+}
+
+.format-cards input {
+  margin: 0;
+  accent-color: #6b4235;
+}
+
+#visitor-preview {
+  border: 1px solid var(--line);
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.studio-preview-grid.studio-preview-thumbnails {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+
+.studio-preview-thumbnails img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+#publication-video iframe,#visitor-preview iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+#publication-link > a {
+  display: inline-block;
+  background: var(--copper);
+  color: #261711;
+  overflow-wrap: anywhere;
+}
+
+#redirect-note {
+  margin-top: 1rem;
+}
+
 form {
   max-width: 48rem;
   display: grid;

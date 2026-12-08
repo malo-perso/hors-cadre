@@ -22,8 +22,9 @@ export default {
       }
       const current = await env.BUCKET.get(publicationKey);
       const publication = current ? await current.json() : empty;
-      const { mode, instagram, caption, photos, allowDownloads = true } = publication;
-      return reply({ mode, instagram, caption, photos, allowDownloads });
+      const { mode, instagram, caption, photos, allowDownloads = true,
+        destination = "", opening = "button", layout = "auto" } = publication;
+      return reply({ mode, instagram, caption, photos, allowDownloads, destination, opening, layout });
     } catch {
       return reply({ error: "La galerie est momentanément indisponible." }, 503);
     }

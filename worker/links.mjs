@@ -15,3 +15,29 @@ export function tenorId(value) {
     return null;
   }
 }
+
+export function httpsLink(value) {
+  if (typeof value !== "string" || value.length > 2000) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export function videoEmbed(value, httpsLink) {
+  const link = httpsLink(value);
+  if (!link) return null;
+  const url = new URL(link);
+  if (["www.youtube.com", "youtube.com", "youtu.be"].includes(url.host)) {
+    const id = url.host === "youtu.be" ? url.pathname.slice(1) :
+      url.pathname === "/watch" ? url.searchParams.get("v") : url.pathname.match(/^\/(?:shorts|embed)\/([^/]+)$/)?.[1];
+    return /^[\w-]{11}$/.test(id || "") ? "https://www.youtube-nocookie.com/embed/" + id : null;
+  }
+  if (["vimeo.com", "www.vimeo.com", "player.vimeo.com"].includes(url.host)) {
+    const id = url.pathname.match(/^\/(?:video\/)?(\d{1,15})\/?$/)?.[1];
+    return id ? "https://player.vimeo.com/video/" + id : null;
+  }
+  return null;
+}

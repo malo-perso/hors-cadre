@@ -1,5 +1,5 @@
 import { thumbnailThreshold } from "../config.mjs";
-import { tenorId } from "../links.mjs";
+import { httpsLink, tenorId, videoEmbed } from "../links.mjs";
 import { downloadZip } from "./zip.mjs";
 
 export function gallery(privateEvent) {
@@ -14,6 +14,9 @@ export function gallery(privateEvent) {
     '<footer class="gallery-footer"><a class="event-entry" href="/evenement">Accéder à un événement</a></footer>';
   return `<main>${eventAccess}<p id="caption" hidden></p>
 <div id="tenor" hidden><a target="_blank" rel="noopener noreferrer">Ouvrir sur Tenor</a></div>
+<div id="publication-video" hidden></div>
+<div id="publication-link" hidden><a class="button" rel="noopener noreferrer">Ouvrir le site</a>
+<p id="redirect-note" hidden>Redirection dans 5 secondes. <button id="cancel-redirect" type="button">Rester sur Hors Cadre</button></p></div>
 <div id="photo-tools" class="photo-tools" hidden>
 <button id="select" type="button" aria-pressed="false">Sélectionner</button>
 <button id="all" type="button">Tout télécharger</button>
@@ -22,11 +25,11 @@ export function gallery(privateEvent) {
 <div id="photos" class="grid" hidden></div><p id="empty" class="empty" role="status">Chargement de la galerie…</p>
 <a id="instagram" class="button" rel="noopener noreferrer" hidden>Instagram</a>
 ${footer}</main>
-<script>(${start.toString()})(${downloadZip.toString()}, ${tenorId.toString()}, ${thumbnailThreshold}, ${privateEvent});</script>`;
+<script>(${start.toString()})(${downloadZip.toString()}, ${tenorId.toString()}, ${thumbnailThreshold}, ${privateEvent}, ${httpsLink.toString()}, ${videoEmbed.toString()});</script>`;
 }
 
 // Ce code s’exécute dans le navigateur du visiteur.
-function start(downloadZip, tenorId, thumbnailThreshold, privateEvent) {
+function start(downloadZip, tenorId, thumbnailThreshold, privateEvent, httpsLink, videoEmbed) {
   if (privateEvent) {
     window.addEventListener('pageshow', event => {
       if (event.persisted) location.reload();
@@ -156,10 +159,43 @@ function start(downloadZip, tenorId, thumbnailThreshold, privateEvent) {
         container.prepend(frame);
         container.hidden = false;
       }
+      const video = state.mode === 'video' && videoEmbed(state.destination, httpsLink);
+      if (video) {
+        const container = document.querySelector('#publication-video');
+        const frame = document.createElement('iframe');
+        frame.title = 'Vidéo de la publication';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.allowFullscreen = true;
+        frame.src = video;
+        container.append(frame);
+        container.hidden = false;
+      }
+      const destination = state.mode === 'link' && httpsLink(state.destination);
+      if (destination) {
+        const container = document.querySelector('#publication-link');
+        const link = container.querySelector('a');
+        const host = new URL(destination).hostname;
+        // Ignore une ancienne destination qui renverrait sur cette page.
+        const external = host !== location.hostname;
+        link.href = destination;
+        link.textContent = 'Ouvrir ' + host;
+        container.hidden = false;
+        if (external && state.opening === 'immediate') location.replace(destination);
+        if (external && state.opening === 'delay') {
+          const note = document.querySelector('#redirect-note');
+          note.hidden = false;
+          const timer = setTimeout(() => location.replace(destination), 5000);
+          document.querySelector('#cancel-redirect').addEventListener('click', () => {
+            clearTimeout(timer);
+            note.hidden = true;
+            link.focus();
+          });
+        }
+      }
       const photos = document.querySelector('#photos');
-      photos.hidden = state.mode !== 'gallery' || !state.photos.length;
+      photos.hidden = !['gallery','gif'].includes(state.mode) || !state.photos.length;
       if (!photos.hidden) {
-        photos.classList.toggle('thumbnails', state.photos.length > thumbnailThreshold);
+        photos.classList.toggle('thumbnails', state.layout === 'thumbnails' || state.photos.length > thumbnailThreshold);
         state.photos.forEach((source, index) => {
           const tile = document.createElement('article');
           const image = new Image();
@@ -183,7 +219,7 @@ function start(downloadZip, tenorId, thumbnailThreshold, privateEvent) {
       const link = document.querySelector('#instagram');
       link.hidden = !state.instagram;
       if (state.instagram) link.href = 'https://www.instagram.com/' + state.instagram + '/';
-      empty.hidden = !photos.hidden || !caption.hidden || Boolean(gifId) || state.mode === 'instagram';
+      empty.hidden = !photos.hidden || !caption.hidden || Boolean(gifId || video || destination) || state.mode === 'instagram';
       empty.textContent = 'Aucune photo publiée pour le moment.';
     } catch {
       empty.textContent = 'La galerie est momentanément indisponible.';
