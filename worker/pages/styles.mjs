@@ -305,13 +305,13 @@ button:disabled {
   background: #392820;
 }
 
-.photo-tools #all,.photo-tools #download:not(:disabled) {
+#instagram,.photo-tools #all,.photo-tools #download:not(:disabled) {
   background: #efb39a;
   border-color: #efb39a;
   color: #261711;
 }
 
-.photo-tools #all:hover,.photo-tools #download:not(:disabled):hover {
+#instagram:hover,.photo-tools #all:hover,.photo-tools #download:not(:disabled):hover {
   background: #f8cfbc;
 }
 
@@ -323,7 +323,7 @@ button:disabled {
   cursor: default;
 }
 
-#leave-event:focus-visible,.photo-tools button:focus-visible,.mark:focus-visible {
+#instagram:focus-visible,#leave-event:focus-visible,.photo-tools button:focus-visible,.mark:focus-visible {
   outline-color: #efb39a;
 }
 
