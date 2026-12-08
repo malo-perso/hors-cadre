@@ -295,13 +295,13 @@ button:disabled {
   margin-block: 1rem;
 }
 
-.photo-tools button {
+#leave-event,.photo-tools button {
   border-color: #ad7260;
   background: #211a17;
   color: #f4c8b7;
 }
 
-.photo-tools button:hover:not(:disabled) {
+#leave-event:hover,.photo-tools button:hover:not(:disabled) {
   background: #392820;
 }
 
@@ -323,7 +323,7 @@ button:disabled {
   cursor: default;
 }
 
-.photo-tools button:focus-visible,.mark:focus-visible {
+#leave-event:focus-visible,.photo-tools button:focus-visible,.mark:focus-visible {
   outline-color: #efb39a;
 }
 
